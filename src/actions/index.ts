@@ -1,8 +1,8 @@
-import { evaluateChangeControl } from '../engine/policyEngine.js';
+import { evaluateChangeControl } from '../engine/policyEngine';
 import {
   listDemoSeedRecords,
   verifyProjectLedger
-} from '../ledger/hashLedger.js';
+} from '../ledger/hashLedger';
 
 interface ActionPayload {
   issueKey?: string;

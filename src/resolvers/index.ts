@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import { evaluateChangeControl } from '../engine/policyEngine.js';
+import { evaluateChangeControl } from '../engine/policyEngine';
 import {
   clearProjectSeedData,
   listDemoSeedRecords,
@@ -7,7 +7,7 @@ import {
   seedAuditDataset,
   simulateTamperAtLatestRow,
   verifyProjectLedger
-} from '../ledger/hashLedger.js';
+} from '../ledger/hashLedger';
 
 const resolver = new Resolver();
 

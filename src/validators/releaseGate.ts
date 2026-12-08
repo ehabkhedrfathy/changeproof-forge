@@ -1,5 +1,5 @@
-import { evaluateChangeControl } from '../engine/policyEngine.js';
-import { listDemoSeedRecords } from '../ledger/hashLedger.js';
+import { evaluateChangeControl } from '../engine/policyEngine';
+import { listDemoSeedRecords } from '../ledger/hashLedger';
 
 interface ValidatorEvent {
   issue?: {

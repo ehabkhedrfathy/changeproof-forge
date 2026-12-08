@@ -6,7 +6,7 @@ import {
   computeLedgerHash,
   evaluateChangeControl,
   verifyHashChain
-} from '../engine/policyEngine.js';
+} from '../engine/policyEngine';
 
 export type LedgerEventType = 'EVALUATION' | 'APPROVAL' | 'RELEASE_GATE' | 'TAMPER_TEST';
 
