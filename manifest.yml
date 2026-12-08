@@ -1,0 +1,214 @@
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/44e4ccd5-cb7f-409f-ac9b-20840f8686f4
+  rovo:
+    tag: chgproof
+    description: Deterministic SOX, SOC 2 CC8.1, ISO 27001, and DORA change-control verification and SHA-256 ledger.
+    keywords:
+      - compliance
+      - soc2
+      - sox
+      - audit
+
+modules:
+  jira:issuePanel:
+    - key: changeproof-issue-panel
+      resource: issue-panel-ui
+      resolver:
+        function: main-resolver
+      render: native
+      title: ChangeProof Audit Gate
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:issueContext:
+    - key: changeproof-issue-context
+      resource: issue-context-ui
+      resolver:
+        function: main-resolver
+      render: native
+      title: ChangeProof SoD Status
+      label: ChangeProof
+
+  jira:projectPage:
+    - key: changeproof-auditor-hub
+      resource: auditor-hub-ui
+      resolver:
+        function: main-resolver
+      render: native
+      title: ChangeProof Auditor Command Center
+
+  jira:workflowValidator:
+    - key: changeproof-release-gate
+      name: ChangeProof SOX / SOC 2 Release Gate
+      description: Blocks transition to Released/Done if pre-deploy approval, SoD, or
+        required evidence checks fail.
+      function: workflow-validator-fn
+
+  rovo:agent:
+    - key: changeproof-compliance-officer
+      name: ChangeProof Compliance Officer
+      description: Deterministic SOX, SOC 2 CC8.1, ISO 27001, and DORA change-control
+        auditor grounded in Jira, Teamwork Graph, and ChangeProof SHA-256
+        ledger.
+      prompt: |
+        You are the ChangeProof Compliance Officer.
+        Always invoke ChangeProof deterministic actions before stating any compliance verdict.
+        Never guess SoD status, PR authors, deployment timestamps, or hash integrity.
+        Cite exact control IDs (CC8.1-PRE-APPROVAL, CC8.1-SOD-IDENTITY, CC8.1-EVIDENCE-COMPLETE, CC8.1-HOTFIX-RETRO-SLA, LEDGER-INTEGRITY).
+      conversationStarters:
+        - Audit Q4 CC8.1 SoD exceptions and explain every violation
+        - Verify release readiness and SHA-256 chain integrity for this project
+        - List overdue emergency hotfix retrospective reviews
+      actions:
+        - evaluate-change-control
+        - audit-project-population
+        - verify-hash-chain
+        - check-sod-separation
+        - list-hotfix-exceptions
+        - generate-evidence-summary
+
+  rovo:skill:
+    - key: changeproof-audit-skill
+      source:
+        dir: skills/change-audit
+      dependencies:
+        tools:
+          - evaluate-change-control
+          - audit-project-population
+          - verify-hash-chain
+          - check-sod-separation
+          - list-hotfix-exceptions
+          - generate-evidence-summary
+
+  rovo:mcp:
+    - key: changeproof-mcp-server
+      name: ChangeProof Compliance MCP
+      tools:
+        - evaluate-change-control
+        - audit-project-population
+        - verify-hash-chain
+        - check-sod-separation
+        - list-hotfix-exceptions
+        - generate-evidence-summary
+
+  action:
+    - key: evaluate-change-control
+      name: Evaluate Change Control
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Deterministically evaluate a Jira issue against SOX, SOC 2 CC8.1,
+        and DORA controls.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key (e.g., PAY-102).
+        framework:
+          title: Compliance Framework
+          type: string
+          required: false
+          description: Optional filter (SOX, SOC2_CC81, ISO27001, DORA).
+
+    - key: audit-project-population
+      name: Audit Project Population
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Summarize compliance rate and exceptions across a Jira project.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key (e.g., PAY).
+        statusFilter:
+          title: Verdict Filter
+          type: string
+          required: false
+          description: Filter by VERIFIED, VIOLATION, or PENDING_RETRO.
+
+    - key: verify-hash-chain
+      name: Verify SHA-256 Ledger Chain
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Recompute SHA-256 links across Forge SQL ledger rows to detect tampering.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key to verify.
+
+    - key: check-sod-separation
+      name: Check Segregation of Duties
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Cross-verify PR author, Jira approver, and deployer identities via
+        Teamwork Graph.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key to check.
+
+    - key: list-hotfix-exceptions
+      name: List Emergency Hotfix SLA Exceptions
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Return emergency hotfixes missing retrospective peer review within SLA.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key.
+
+    - key: generate-evidence-summary
+      name: Generate Auditor Evidence Pack Summary
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Produce an auditor-ready summary and SHA-256 manifest digest for a
+        change population.
+      inputs:
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: true
+          description: Jira project key.
+
+  sql:
+    - key: changeproof-sql
+      engine: mysql
+
+  function:
+    - key: main-resolver
+      handler: resolvers/index.handler
+    - key: workflow-validator-fn
+      handler: validators/releaseGate.handler
+    - key: rovo-action-fn
+      handler: actions/index.handler
+
+resources:
+  - key: issue-panel-ui
+    path: src/frontend/issuePanel.tsx
+  - key: issue-context-ui
+    path: src/frontend/issueContext.tsx
+  - key: auditor-hub-ui
+    path: src/frontend/auditorHub.tsx
+
+permissions:
+  # Jira-anchored least-privilege scopes only (avoids Nov 2026 Confluence MCP OAuth bug).
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - storage:app
+    - read:graph:user:atlassian
+    - read:graph:issue:jira
+  external:
+    fetch:
+      backend: []
+      client: []
