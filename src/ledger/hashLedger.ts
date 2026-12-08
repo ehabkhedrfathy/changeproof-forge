@@ -7,6 +7,8 @@ import {
   evaluateChangeControl,
   verifyHashChain
 } from '../engine/policyEngine';
+import { hydrateJiraChangeContext } from '../graph/teamworkGraph';
+import type { HydratedChangeContext } from '../types';
 
 export type LedgerEventType = 'EVALUATION' | 'APPROVAL' | 'RELEASE_GATE' | 'TAMPER_TEST';
 
@@ -400,4 +402,92 @@ export async function listDemoSeedRecords(projectKey: string): Promise<ChangeRec
     .execute();
 
   return res.rows.map((row) => JSON.parse(row.record_json) as ChangeRecord);
+}
+
+export async function getDemoSeedRecordByIssue(issueKey: string): Promise<ChangeRecord | null> {
+  await ensureLedgerSchema();
+  const res = await sql
+    .prepare<RawSeedRow>('SELECT record_json FROM demo_seed_records WHERE issue_key = ? LIMIT 1')
+    .bindParams(issueKey)
+    .execute();
+
+  const row = res.rows[0];
+  return row ? (JSON.parse(row.record_json) as ChangeRecord) : null;
+}
+
+export async function upsertDemoSeedRecord(
+  record: ChangeRecord,
+  updatedAt: string = new Date().toISOString()
+): Promise<void> {
+  await ensureLedgerSchema();
+  await sql
+    .prepare<UpdateQueryResponse>(
+      `INSERT INTO demo_seed_records (issue_key, project_key, record_json, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         project_key = VALUES(project_key),
+         record_json = VALUES(record_json),
+         updated_at = VALUES(updated_at)`
+    )
+    .bindParams(record.issueKey, record.projectKey, JSON.stringify(record), updatedAt)
+    .execute();
+}
+
+export async function listIssueLedgerRows(
+  issueKey: string,
+  limit = 50
+): Promise<StoredLedgerRow[]> {
+  await ensureLedgerSchema();
+  const res = await sql
+    .prepare<RawLedgerRow>(
+      `SELECT id, project_key, issue_key, event_type, verdict,
+              failed_controls_json, actor_account_id, payload_json,
+              prev_hash, curr_hash, created_at
+       FROM change_ledger
+       WHERE issue_key = ?
+       ORDER BY id DESC
+       LIMIT ?`
+    )
+    .bindParams(issueKey, limit)
+    .execute();
+
+  return res.rows.map((row) => ({
+    id: row.id,
+    projectKey: row.project_key,
+    issueKey: row.issue_key,
+    eventType: row.event_type,
+    verdict: row.verdict,
+    failedControlsJson: row.failed_controls_json,
+    actorAccountId: row.actor_account_id,
+    payloadJson: row.payload_json,
+    prevHash: row.prev_hash,
+    currHash: row.curr_hash,
+    createdAt: row.created_at
+  }));
+}
+
+/**
+ * Resolves a change record from Forge SQL overrides/seed first, then hydrates live Jira REST + Teamwork Graph.
+ */
+export async function resolveChangeContext(
+  issueKey: string,
+  cloudId?: string
+): Promise<HydratedChangeContext | null> {
+  const seeded = await getDemoSeedRecordByIssue(issueKey);
+  if (seeded) {
+    return {
+      record: seeded,
+      pullRequests: [],
+      deployments: [],
+      telemetry: {
+        source: 'SEED',
+        twgPrCount: 0,
+        twgDeploymentCount: 0,
+        twgErrors: [],
+        jiraFallbackUsed: false
+      }
+    };
+  }
+
+  return hydrateJiraChangeContext(issueKey, cloudId);
 }
