@@ -107,20 +107,45 @@ export const LEDGER_MIGRATIONS: ReadonlyArray<{ name: string; statement: string 
   }
 ];
 
-let schemaInitialized = false;
+let schemaInitPromise: Promise<void> | null = null;
+
+function clampLimit(limit: number, max = 1000): number {
+  if (!Number.isFinite(limit)) return 200;
+  return Math.max(1, Math.min(max, Math.trunc(limit)));
+}
+
+function mapLedgerRow(row: RawLedgerRow): StoredLedgerRow {
+  return {
+    id: row.id,
+    projectKey: row.project_key,
+    issueKey: row.issue_key,
+    eventType: row.event_type,
+    verdict: row.verdict,
+    failedControlsJson: row.failed_controls_json,
+    actorAccountId: row.actor_account_id,
+    payloadJson: row.payload_json,
+    prevHash: row.prev_hash,
+    currHash: row.curr_hash,
+    createdAt: row.created_at
+  };
+}
 
 /**
  * Ensures Forge SQL ledger tables exist (single SQL statement per migration step).
  */
 export async function ensureLedgerSchema(): Promise<void> {
-  if (schemaInitialized) {
-    return;
+  if (!schemaInitPromise) {
+    schemaInitPromise = (async () => {
+      for (const migration of LEDGER_MIGRATIONS) {
+        migrationRunner.enqueue(migration.name, migration.statement);
+      }
+      await migrationRunner.run();
+    })().catch((err) => {
+      schemaInitPromise = null;
+      throw err;
+    });
   }
-  for (const migration of LEDGER_MIGRATIONS) {
-    migrationRunner.enqueue(migration.name, migration.statement);
-  }
-  await migrationRunner.run();
-  schemaInitialized = true;
+  await schemaInitPromise;
 }
 
 export async function appendLedgerEntry(input: LedgerEntryInput): Promise<StoredLedgerRow> {
@@ -181,6 +206,7 @@ export async function listProjectLedgerRows(
   limit = 200
 ): Promise<StoredLedgerRow[]> {
   await ensureLedgerSchema();
+  const safeLimit = clampLimit(limit);
 
   const result = await sql
     .prepare<RawLedgerRow>(
@@ -190,24 +216,12 @@ export async function listProjectLedgerRows(
        FROM change_ledger
        WHERE project_key = ?
        ORDER BY id ASC
-       LIMIT ?`
+       LIMIT ${safeLimit}`
     )
-    .bindParams(projectKey, limit)
+    .bindParams(projectKey)
     .execute();
 
-  return result.rows.map((row) => ({
-    id: row.id,
-    projectKey: row.project_key,
-    issueKey: row.issue_key,
-    eventType: row.event_type,
-    verdict: row.verdict,
-    failedControlsJson: row.failed_controls_json,
-    actorAccountId: row.actor_account_id,
-    payloadJson: row.payload_json,
-    prevHash: row.prev_hash,
-    currHash: row.curr_hash,
-    createdAt: row.created_at
-  }));
+  return result.rows.map(mapLedgerRow);
 }
 
 export async function verifyProjectLedger(projectKey: string): Promise<ChainVerificationResult> {
@@ -438,6 +452,8 @@ export async function listIssueLedgerRows(
   limit = 50
 ): Promise<StoredLedgerRow[]> {
   await ensureLedgerSchema();
+  const safeLimit = clampLimit(limit);
+
   const res = await sql
     .prepare<RawLedgerRow>(
       `SELECT id, project_key, issue_key, event_type, verdict,
@@ -446,24 +462,12 @@ export async function listIssueLedgerRows(
        FROM change_ledger
        WHERE issue_key = ?
        ORDER BY id DESC
-       LIMIT ?`
+       LIMIT ${safeLimit}`
     )
-    .bindParams(issueKey, limit)
+    .bindParams(issueKey)
     .execute();
 
-  return res.rows.map((row) => ({
-    id: row.id,
-    projectKey: row.project_key,
-    issueKey: row.issue_key,
-    eventType: row.event_type,
-    verdict: row.verdict,
-    failedControlsJson: row.failed_controls_json,
-    actorAccountId: row.actor_account_id,
-    payloadJson: row.payload_json,
-    prevHash: row.prev_hash,
-    currHash: row.curr_hash,
-    createdAt: row.created_at
-  }));
+  return res.rows.map(mapLedgerRow);
 }
 
 /**
