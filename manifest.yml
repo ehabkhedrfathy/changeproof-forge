@@ -3,10 +3,13 @@ app:
     name: nodejs22.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/44e4ccd5-cb7f-409f-ac9b-20840f8686f4
+  id: ari:cloud:ecosystem::app/b80afb81-6f37-46a5-aee5-952ab9827949
+  licensing:
+    enabled: true
   rovo:
     tag: chgproof
-    description: Deterministic SOX, SOC 2 CC8.1, ISO 27001, and DORA change-control verification and SHA-256 ledger.
+    description: Deterministic SOX, SOC 2 CC8.1, ISO 27001, and DORA change-control
+      verification and SHA-256 ledger.
     keywords:
       - compliance
       - soc2
