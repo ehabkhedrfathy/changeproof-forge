@@ -76,11 +76,16 @@ function defaultSleep(ms: number): Promise<void> {
 }
 
 function getDefaultClients(): GraphClients {
-  const userClient = api.asUser();
   return {
     requestTeamworkGraph: (query, variables, operationName) =>
-      userClient.requestTeamworkGraph(query, variables, operationName),
-    requestJira: (path) => userClient.requestJira(path),
+      api.asUser().requestTeamworkGraph(query, variables, operationName),
+    requestJira: async (path) => {
+      try {
+        return await api.asUser().requestJira(path);
+      } catch {
+        return api.asApp().requestJira(path);
+      }
+    },
     sleep: defaultSleep
   };
 }
