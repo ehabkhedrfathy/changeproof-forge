@@ -24,6 +24,7 @@ export interface LedgerEntryInput {
 }
 
 export interface StoredLedgerRow extends LedgerRow {
+  seqNo?: number;
   projectKey: string;
   issueKey: string;
   eventType: LedgerEventType;
@@ -35,6 +36,7 @@ export interface StoredLedgerRow extends LedgerRow {
 
 interface RawLedgerRow {
   id: number;
+  seq_no: number;
   project_key: string;
   issue_key: string;
   event_type: LedgerEventType;
@@ -48,6 +50,7 @@ interface RawLedgerRow {
 }
 
 interface RawHashRow {
+  seq_no: number;
   curr_hash: string;
 }
 
@@ -104,6 +107,14 @@ export const LEDGER_MIGRATIONS: ReadonlyArray<{ name: string; statement: string 
       updated_at VARCHAR(64) NOT NULL,
       INDEX idx_seed_project (project_key)
     )`
+  },
+  {
+    name: '003_add_seq_no_to_change_ledger',
+    statement: 'ALTER TABLE change_ledger ADD COLUMN seq_no INT NOT NULL DEFAULT 0'
+  },
+  {
+    name: '004_create_idx_ledger_project_seq',
+    statement: 'CREATE INDEX idx_ledger_project_seq ON change_ledger (project_key, seq_no)'
   }
 ];
 
@@ -117,6 +128,7 @@ function clampLimit(limit: number, max = 1000): number {
 function mapLedgerRow(row: RawLedgerRow): StoredLedgerRow {
   return {
     id: row.id,
+    seqNo: row.seq_no,
     projectKey: row.project_key,
     issueKey: row.issue_key,
     eventType: row.event_type,
@@ -153,12 +165,13 @@ export async function appendLedgerEntry(input: LedgerEntryInput): Promise<Stored
 
   const latest = await sql
     .prepare<RawHashRow>(
-      'SELECT curr_hash FROM change_ledger WHERE project_key = ? ORDER BY id DESC LIMIT 1'
+      'SELECT seq_no, curr_hash FROM change_ledger WHERE project_key = ? ORDER BY seq_no DESC, id DESC LIMIT 1'
     )
     .bindParams(input.projectKey)
     .execute();
 
   const prevHash = latest.rows[0]?.curr_hash ?? 'GENESIS';
+  const nextSeq = (latest.rows[0]?.seq_no ?? 0) + 1;
   const createdAt = input.createdAt ?? new Date().toISOString();
   const failedControlsJson = JSON.stringify(input.failedControls);
   const payloadJson = canonicalizePayload(input.payload);
@@ -167,12 +180,13 @@ export async function appendLedgerEntry(input: LedgerEntryInput): Promise<Stored
   const insertResult = await sql
     .prepare<UpdateQueryResponse>(
       `INSERT INTO change_ledger (
-        project_key, issue_key, event_type, verdict,
+        seq_no, project_key, issue_key, event_type, verdict,
         failed_controls_json, actor_account_id, payload_json,
         prev_hash, curr_hash, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bindParams(
+      nextSeq,
       input.projectKey,
       input.issueKey,
       input.eventType,
@@ -188,6 +202,7 @@ export async function appendLedgerEntry(input: LedgerEntryInput): Promise<Stored
 
   return {
     id: insertResult.rows.insertId,
+    seqNo: nextSeq,
     projectKey: input.projectKey,
     issueKey: input.issueKey,
     eventType: input.eventType,
@@ -210,12 +225,12 @@ export async function listProjectLedgerRows(
 
   const result = await sql
     .prepare<RawLedgerRow>(
-      `SELECT id, project_key, issue_key, event_type, verdict,
+      `SELECT id, seq_no, project_key, issue_key, event_type, verdict,
               failed_controls_json, actor_account_id, payload_json,
               prev_hash, curr_hash, created_at
        FROM change_ledger
        WHERE project_key = ?
-       ORDER BY id ASC
+       ORDER BY seq_no ASC, id ASC
        LIMIT ${safeLimit}`
     )
     .bindParams(projectKey)
@@ -456,12 +471,12 @@ export async function listIssueLedgerRows(
 
   const res = await sql
     .prepare<RawLedgerRow>(
-      `SELECT id, project_key, issue_key, event_type, verdict,
+      `SELECT id, seq_no, project_key, issue_key, event_type, verdict,
               failed_controls_json, actor_account_id, payload_json,
               prev_hash, curr_hash, created_at
        FROM change_ledger
        WHERE issue_key = ?
-       ORDER BY id DESC
+       ORDER BY seq_no DESC, id DESC
        LIMIT ${safeLimit}`
     )
     .bindParams(issueKey)

@@ -260,7 +260,10 @@ const AuditorHubApp = () => {
         <Stack space="space.100">
           <Inline space="space.200" alignBlock="center">
             <Text>
-              Population Compliance: <Badge appearance="primary">{counts.complianceRatePct}%</Badge>
+              Population Compliance:{' '}
+              <Lozenge appearance={counts.violation === 0 ? 'success' : 'inprogress'} isBold>
+                {counts.complianceRatePct}%
+              </Lozenge>
             </Text>
             <Text>
               Total Changes: <Badge appearance="default">{counts.total}</Badge>
