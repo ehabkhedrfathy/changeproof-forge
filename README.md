@@ -7,8 +7,8 @@
 ChangeProof runs 100% inside Atlassian Forge (`nodejs22.x`, ARM64) with **zero external egress** (`Runs on Atlassian` eligible) and **zero vendor LLM API spend**:
 
 - **Deterministic Core Engine (`src/engine/policyEngine.ts`):** Pure TypeScript control evaluator shared across all Jira UI Kit surfaces, the `jira:workflowValidator` release gate, Rovo Agent/Skill actions, and external MCP clients (`rovo:mcp`).
-- **SHA-256 Hash-Chained Ledger (`@forge/sql`):** Append-only `change_ledger` table storing canonical JSON snapshots linked via `prev_hash` -> `curr_hash` (`SHA-256(prev_hash + '|' + payload_json)`), plus one-click tamper detection and Q4 audit dataset seeding.
-- **Teamwork Graph + Jira REST Fallback:** Queries curated Teamwork Graph endpoints (`jiraWorkItemLinkedExternalPullRequests`, `jiraWorkItemLinkedExternalDeployments`, `atlassianUserInTeams`) with graceful Jira REST / demo-seed fallbacks for clean test sites.
+- **SHA-256 Hash-Chained Ledger (`@forge/sql`):** Append-only `change_ledger` table storing canonical JSON snapshots ordered monotonically by `(project_key, seq_no)` and linked via `prev_hash` -> `curr_hash` (`SHA-256(prev_hash + '|' + payload_json)`), plus one-click tamper detection and Q4 audit dataset seeding.
+- **Teamwork Graph + Jira REST Fallback (`src/graph/teamworkGraph.ts`):** Queries curated Teamwork Graph endpoints (`jiraWorkItemLinkedExternalPullRequests`, `jiraWorkItemLinkedExternalDeployments`, `atlassianUserInTeams`) with named `chp_*` operations, `first: 25`, exponential backoff, HTTP 200 `body.errors` checks, and graceful Jira REST / demo-seed fallbacks for clean test sites.
 - **Rovo Agent, Skill & MCP (`rovo:agent`, `rovo:skill`, `rovo:mcp`):** 6 read-only deterministic actions (`<= 10` inputs each) for conversational auditing and pre-merge IDE checks in Claude Code / Cursor.
 
 > **External MCP Consent Note:** Invoking any ChangeProof action once inside in-product Rovo Chat persists OAuth user consent for external MCP clients (Claude Code / Cursor).
@@ -23,6 +23,20 @@ ChangeProof runs 100% inside Atlassian Forge (`nodejs22.x`, ARM64) with **zero e
 | `CC8.1-HOTFIX-RETRO-SLA` | DORA, SOC 2 CC8.1 | Emergency hotfixes must receive independent post-deploy retrospective peer review within SLA (default 48h). |
 | `LEDGER-INTEGRITY` | SOX ITGC, DORA | Every Forge SQL ledger row verifies deterministically from `GENESIS` to head. |
 
+## 3-Minute Judge Verification Checklist
+
+1. **Open ChangeProof Auditor Command Center:** Navigate to any Jira project's **`ChangeProof Auditor Command Center`** tab.
+2. **Seed Q4 Audit Population:** Click **Seed Q4 SOX/SOC 2 Audit Dataset** to populate 5 realistic changes (`-101` `VERIFIED`, `-102` SoD `VIOLATION`, `-103` late-approval `VIOLATION`, `-104` active hotfix `PENDING_RETRO`, `-105` overdue hotfix `VIOLATION`) and verify the green **SHA-256 Hash Chain Verified Intact (5 rows)** banner.
+3. **Verify Tamper Detection:** Click **Simulate Record Tamper** -> confirm the red **TAMPER ALERT** pinpoints the exact altered ledger row ID. Click **Seed Q4 SOX/SOC 2 Audit Dataset** again to restore a clean chain.
+4. **Export Auditor Evidence Pack:** Click **Export Auditor Evidence Pack** and open the **Auditor Evidence Pack** tab to inspect the RFC 4180 CSV, JSON trail, and SHA-256 manifest digest.
+5. **Test Issue Panel & SoD Gate:** Open any Jira issue -> open **Apps -> ChangeProof Audit Gate** (and right-sidebar **ChangeProof SoD Status**), record a PR Author and Approver, and click **Evaluate & Append to Ledger** to watch the live verdict and Forge SQL chain update.
+6. **Ask Rovo Compliance Officer:** Click **Ask Rovo Compliance Officer** and run: *"Audit Q4 CC8.1 SoD exceptions and explain every violation"*.
+
+## Dual Forge App ID Distribution
+
+- **App ID #1 (Devpost Judging):** Unlicensed (`licensing` omitted) with Forge **Sharing** enabled so judges can install directly onto any test site.
+- **App ID #2 (Marketplace Release):** Separate release-branch App ID submitted to Atlassian Marketplace for the Marketplace Review Ticket.
+
 ## Development & Verification
 
 ```bash
@@ -30,7 +44,7 @@ npm install
 npm test
 npm run typecheck
 forge lint
-forge eligibility
+forge eligibility --environment development
 ```
 
 See `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, and `docs/SPECS.md` for full technical specifications.
