@@ -84,6 +84,7 @@ export const LEDGER_MIGRATIONS: ReadonlyArray<{ name: string; statement: string 
     name: '001_create_change_ledger',
     statement: `CREATE TABLE IF NOT EXISTS change_ledger (
       id INT AUTO_INCREMENT PRIMARY KEY,
+      seq_no INT NOT NULL DEFAULT 0,
       project_key VARCHAR(64) NOT NULL,
       issue_key VARCHAR(64) NOT NULL,
       event_type VARCHAR(32) NOT NULL,
@@ -95,6 +96,7 @@ export const LEDGER_MIGRATIONS: ReadonlyArray<{ name: string; statement: string 
       curr_hash VARCHAR(64) NOT NULL,
       created_at VARCHAR(64) NOT NULL,
       INDEX idx_ledger_project_id (project_key, id),
+      INDEX idx_ledger_project_seq (project_key, seq_no),
       INDEX idx_ledger_issue (issue_key, created_at)
     )`
   },
@@ -107,14 +109,6 @@ export const LEDGER_MIGRATIONS: ReadonlyArray<{ name: string; statement: string 
       updated_at VARCHAR(64) NOT NULL,
       INDEX idx_seed_project (project_key)
     )`
-  },
-  {
-    name: '003_add_seq_no_to_change_ledger',
-    statement: 'ALTER TABLE change_ledger ADD COLUMN seq_no INT NOT NULL DEFAULT 0'
-  },
-  {
-    name: '004_create_idx_ledger_project_seq',
-    statement: 'CREATE INDEX idx_ledger_project_seq ON change_ledger (project_key, seq_no)'
   }
 ];
 
@@ -143,7 +137,7 @@ function mapLedgerRow(row: RawLedgerRow): StoredLedgerRow {
 }
 
 /**
- * Ensures Forge SQL ledger tables exist (single SQL statement per migration step).
+ * Ensures Forge SQL ledger tables exist (idempotent across concurrent cold starts and legacy schemas).
  */
 export async function ensureLedgerSchema(): Promise<void> {
   if (!schemaInitPromise) {
@@ -152,6 +146,22 @@ export async function ensureLedgerSchema(): Promise<void> {
         migrationRunner.enqueue(migration.name, migration.statement);
       }
       await migrationRunner.run();
+
+      const colCheck = await sql.executeRaw<{ Field?: string }>(
+        "SHOW COLUMNS FROM change_ledger LIKE 'seq_no'"
+      );
+      if (colCheck.rows.length === 0) {
+        try {
+          await sql.executeDDL('ALTER TABLE change_ledger ADD COLUMN seq_no INT NOT NULL DEFAULT 0');
+        } catch {
+          // Safe under concurrent schema upgrade: another worker already added seq_no.
+        }
+        try {
+          await sql.executeDDL('CREATE INDEX idx_ledger_project_seq ON change_ledger (project_key, seq_no)');
+        } catch {
+          // Index already exists.
+        }
+      }
     })().catch((err) => {
       schemaInitPromise = null;
       throw err;

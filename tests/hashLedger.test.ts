@@ -15,10 +15,10 @@ describe('ChangeProof Hash Ledger Helpers', () => {
   });
 
   it('defines single-statement MySQL DDL migrations without semicolons inside statements', () => {
-    expect(LEDGER_MIGRATIONS.length).toBe(4);
+    expect(LEDGER_MIGRATIONS.length).toBe(2);
     for (const migration of LEDGER_MIGRATIONS) {
       expect(migration.statement.includes(';')).toBe(false);
-      expect(migration.statement.length).toBeGreaterThan(20);
+      expect(migration.statement.toUpperCase()).toContain('CREATE TABLE IF NOT EXISTS');
     }
   });
 
