@@ -32,10 +32,20 @@ ChangeProof runs 100% inside Atlassian Forge (`nodejs22.x`, ARM64) with **zero e
 5. **Test Issue Panel & SoD Gate:** Open any Jira issue -> open **Apps -> ChangeProof Audit Gate** (and right-sidebar **ChangeProof SoD Status**), record a PR Author and Approver, and click **Evaluate & Append to Ledger** to watch the live verdict and Forge SQL chain update.
 6. **Ask Rovo Compliance Officer:** Click **Ask Rovo Compliance Officer** and run: *"Audit Q4 CC8.1 SoD exceptions and explain every violation"*.
 
-## Dual Forge App ID Distribution
+## Dual Forge App ID & Open-Core Edition Model
 
-- **App ID #1 (Devpost Judging):** Unlicensed (`licensing` omitted) with Forge **Sharing** enabled so judges can install directly onto any test site.
-- **App ID #2 (Marketplace Release):** Separate release-branch App ID submitted to Atlassian Marketplace for the Marketplace Review Ticket.
+ChangeProof follows an **Open Edition vs. Commercial Marketplace Edition** architecture (operated by **Ehab Khedr / ElKhedr Software Studio**):
+
+- **App ID #1 — Open / Codegeist 2026 Edition (`main`):** Unlicensed (`licensing` omitted) with Forge **Sharing** enabled in this public repository so judges and engineers can verify the deterministic core engine, SHA-256 ledger, `jira:workflowValidator`, and 6 Rovo/MCP actions.
+- **App ID #2 — Commercial Marketplace Edition (`release/marketplace`):** Separate Atlassian Marketplace listing (`Paid via Atlassian`, `Runs on Atlassian`) designed for managed enterprise teams and commercial SLA support.
+
+## Trust, Legal & Support Links
+
+- **Product Studio Hub:** <https://ehabkhedr.com/apps/changeproof>
+- **Privacy Policy (`Runs on Atlassian`):** <https://ehabkhedr.com/apps/changeproof/privacy> ([`PRIVACY.md`](./PRIVACY.md))
+- **Terms of Service / EULA:** <https://ehabkhedr.com/apps/changeproof/terms> ([`TERMS.md`](./TERMS.md))
+- **Security & Manifest Scopes:** <https://ehabkhedr.com/apps/changeproof/security>
+- **Support (`48h` business SLA):** <https://ehabkhedr.com/apps/changeproof/support> (`support@ehabkhedr.com`)
 
 ## Development & Verification
 
