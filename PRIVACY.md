@@ -12,7 +12,7 @@
 
 ChangeProof for Jira operates **100% inside Atlassian Forge** (`Runs on Atlassian`). The application runs on Atlassian's Forge runtime and Forge SQL infrastructure (with **Atlassian Cloud** acting as the platform host/processor under the customer's Atlassian agreement) and engages **zero additional operator-appointed third-party subprocessors**, zero external backend servers, and zero external analytics SDKs (`external.fetch.backend: []`, `external.fetch.client: []`).
 
-When a site administrator or user explicitly performs an authorized **Auditor Evidence Pack** download or enables and invokes an external MCP client (`rovo:mcp`, such as Claude Code or Cursor), read-only actions return queried issue metadata, control verdicts, ledger hashes, and actor identifiers (`prAuthor`, `approver`, `deployer`) strictly to that invoking user/client session.
+User-initiated **Auditor Evidence Pack** downloads export audit-trail records and SHA-256 ledger row hashes locally, while administrator-enabled external MCP client calls (`rovo:mcp`, such as Claude Code or Cursor) return read-only compliance summaries, control verdicts, ledger integrity status, manifest digest, and actor identifiers (`prAuthor`, `approver`, `deployer`) strictly to that invoking session.
 
 ## 2. Data Accessed & Stored
 
