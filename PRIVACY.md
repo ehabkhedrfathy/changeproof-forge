@@ -8,9 +8,11 @@
 
 > **Strict Scope Boundary:** This Privacy Policy applies exclusively to **ChangeProof for Jira** and does not apply to other applications, research portals, or advisory services on `ehabkhedr.com`.
 
-## 1. Zero-Egress Architecture & Subprocessors
+## 1. Zero-Egress Architecture & Atlassian Platform Hosting
 
-ChangeProof for Jira operates **100% inside Atlassian Forge** (`Runs on Atlassian`). The application declares zero external network egress (`external.fetch.backend: []`, `external.fetch.client: []`), operates no external backend servers, uses zero third-party subprocessors, and never transmits Jira, Teamwork Graph, or audit ledger data outside Atlassian's cloud infrastructure.
+ChangeProof for Jira operates **100% inside Atlassian Forge** (`Runs on Atlassian`). The application runs on Atlassian's Forge runtime and Forge SQL infrastructure (with **Atlassian Cloud** acting as the platform host/processor under the customer's Atlassian agreement) and engages **zero additional operator-appointed third-party subprocessors**, zero external backend servers, and zero external analytics SDKs (`external.fetch.backend: []`, `external.fetch.client: []`).
+
+User-initiated **Auditor Evidence Pack** downloads export audit-trail records and SHA-256 ledger row hashes locally, while administrator-enabled external MCP client calls (`rovo:mcp`, such as Claude Code or Cursor) return read-only compliance summaries, control verdicts, ledger integrity status, manifest digest, and actor identifiers (`prAuthor`, `approver`, `deployer`) strictly to that invoking session.
 
 ## 2. Data Accessed & Stored
 
@@ -22,12 +24,12 @@ ChangeProof accesses only the minimum least-privilege Atlassian scopes declared 
 
 ## 3. AI / Rovo Processing
 
-ChangeProof executes deterministic compliance logic in Node.js (`nodejs22.x`) without calling external LLM APIs. When invoked through Atlassian Rovo (`rovo:agent`, `rovo:skill`, `rovo:mcp`), natural-language interactions occur strictly inside the customer's Atlassian Rovo boundary using deterministic read-only actions.
+ChangeProof executes deterministic compliance logic in Node.js (`nodejs22.x`) without calling external LLM APIs. When invoked through Atlassian Rovo (`rovo:agent`, `rovo:skill`) or an administrator-authorized external MCP client (`rovo:mcp`), read-only actions return deterministic compliance verdicts and queried issue/actor fields to that invoking Atlassian Rovo or external MCP session.
 
 ## 4. Data Residency, Retention & Deletion
 
 - All Forge SQL records are scoped strictly to the installed Atlassian Cloud site and Jira project.
-- Project administrators and evaluators can wipe sandbox and ledger records at any time using the **Clear Sandbox** action inside **ChangeProof Auditor Command Center**.
+- Project administrators and evaluators can wipe sandbox and ledger records inside a disposable test project at any time using the **Clear Sandbox** action inside **ChangeProof Auditor Command Center**.
 - Uninstalling ChangeProof from an Atlassian site removes access and triggers Atlassian Forge hosted storage lifecycle cleanup.
 
 ## 5. Successor Entity Transition (ElKhedr)

@@ -33,3 +33,4 @@ Build **ChangeProof for Jira**, a zero-egress Atlassian Forge application for **
 - Unit tests: `npm test` (target 50+ deterministic policy & hash-chain tests before UI polish).
 - Typecheck & lint: `npm run typecheck && npm run lint`.
 - Forge validation: `forge lint && forge eligibility`.
+- **PR Review Gate:** Before merging any PR to `main`, wait for automated PR reviewers (Copilot, Codex, CodeRabbit) to finish, triage every finding, fix valid improvements/legal/code issues, and re-verify checks.
