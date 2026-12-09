@@ -45,7 +45,7 @@ ChangeProof follows an **Open Edition vs. Commercial Marketplace Edition** archi
 - **Privacy Policy (`Runs on Atlassian`):** <https://ehabkhedr.com/apps/changeproof/privacy> ([`PRIVACY.md`](./PRIVACY.md))
 - **Terms of Service / EULA:** <https://ehabkhedr.com/apps/changeproof/terms> ([`TERMS.md`](./TERMS.md))
 - **Security & Manifest Scopes:** <https://ehabkhedr.com/apps/changeproof/security>
-- **Support (`48h` business SLA):** <https://ehabkhedr.com/apps/changeproof/support> (`support@ehabkhedr.com`)
+- **Support (`48h` business SLA):** <https://ehabkhedr.com/apps/changeproof/support> (`changeproof@ehabkhedr.com`)
 
 ## Development & Verification
 

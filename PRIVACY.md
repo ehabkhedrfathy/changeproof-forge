@@ -36,6 +36,4 @@ Operated by Ehab Khedr (ElKhedr Software Studio). Upon formal corporate establis
 
 ## 6. Contact
 
-- **Privacy & GDPR Erasure Inquiries:** `privacy@ehabkhedr.com`
-- **Security & Vulnerability Disclosures:** `security@ehabkhedr.com`
-- **Product Support:** `support@ehabkhedr.com` (<https://ehabkhedr.com/apps/changeproof/support>)
+- **ChangeProof Support, Privacy & Security Inquiries:** `changeproof@ehabkhedr.com` (<https://ehabkhedr.com/apps/changeproof/support>)
