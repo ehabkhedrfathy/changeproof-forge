@@ -19,7 +19,7 @@ ChangeProof enforces configurable technical controls aligned with SOX ITGC, SOC 
 
 ## 3. Data & Platform Dependency
 
-ChangeProof runs natively on Atlassian Forge with zero external data egress (`https://ehabkhedr.com/apps/changeproof/privacy`) and is subject to Atlassian Cloud and Forge platform availability, APIs, and service quotas.
+ChangeProof runs natively on Atlassian Forge with zero vendor-controlled external egress (apart from user-initiated Evidence Pack downloads and administrator-enabled external MCP client responses; see `https://ehabkhedr.com/apps/changeproof/privacy`) and is subject to Atlassian Cloud and Forge platform availability, APIs, and service quotas.
 
 ## 4. Limitation of Liability
 
