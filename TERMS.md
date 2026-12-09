@@ -31,6 +31,4 @@ Operated by Ehab Khedr (ElKhedr Software Studio). Upon formal corporate establis
 
 ## 6. Support & Contact
 
-- **Product Support (`48` business hours Mon–Fri, 09:00–17:00 EET):** `support@ehabkhedr.com` (<https://ehabkhedr.com/apps/changeproof/support>)
-- **Privacy Inquiries:** `privacy@ehabkhedr.com`
-- **Security Disclosures:** `security@ehabkhedr.com`
+- **ChangeProof Support, Privacy & Security (`48` business hours Mon–Fri, 09:00–17:00 EET):** `changeproof@ehabkhedr.com` (<https://ehabkhedr.com/apps/changeproof/support>)
