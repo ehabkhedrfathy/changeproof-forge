@@ -1,31 +1,41 @@
 # Privacy Policy — ChangeProof for Jira
 
-**Effective Date:** December 8, 2026  
-**Owner / Publisher:** Ehab Khedr (`owner@ehabkhedr.com`)  
-**Application:** ChangeProof for Jira (Atlassian Forge)
+**Effective Date:** December 9, 2026  
+**Operator:** Ehab Khedr (ElKhedr Software Studio)  
+**Application:** ChangeProof for Jira (Atlassian Forge)  
+**Canonical Web Policy:** <https://ehabkhedr.com/apps/changeproof/privacy>  
+**Trust & Security Page:** <https://ehabkhedr.com/apps/changeproof/security>
 
-## 1. Zero-Egress Architecture
+> **Strict Scope Boundary:** This Privacy Policy applies exclusively to **ChangeProof for Jira** and does not apply to other applications, research portals, or advisory services on `ehabkhedr.com`.
 
-ChangeProof for Jira operates **100% inside Atlassian Forge** (`Runs on Atlassian`). The application declares zero external network egress (`external.fetch.backend: []`, `external.fetch.client: []`), operates no external backend servers, and never transmits Jira, Teamwork Graph, or audit ledger data outside Atlassian's cloud infrastructure.
+## 1. Zero-Egress Architecture & Subprocessors
+
+ChangeProof for Jira operates **100% inside Atlassian Forge** (`Runs on Atlassian`). The application declares zero external network egress (`external.fetch.backend: []`, `external.fetch.client: []`), operates no external backend servers, uses zero third-party subprocessors, and never transmits Jira, Teamwork Graph, or audit ledger data outside Atlassian's cloud infrastructure.
 
 ## 2. Data Accessed & Stored
 
 ChangeProof accesses only the minimum least-privilege Atlassian scopes declared in `manifest.yml`:
 
-- `read:jira-work` and `read:jira-user` — to read Jira work item metadata, changelogs, approvals, and actor identifiers needed to evaluate SOX ITGC, SOC 2 CC8.1, ISO 27001, and DORA change controls.
-- `read:graph:user:atlassian` and `read:graph:issue:jira` — to read linked pull requests, deployments, and team memberships via Atlassian Teamwork Graph curated queries on behalf of the invoking user.
+- `read:jira-work` and `read:jira-user` — to read Jira work item summaries, labels, comments, changelogs, approvals, and actor identifiers (`accountId`) needed to evaluate SOX ITGC, SOC 2 CC8.1, ISO 27001, and DORA change controls and enforce the `jira:workflowValidator` release gate.
+- `read:graph:user:atlassian` and `read:graph:issue:jira` — to read linked external pull requests, deployments, and Atlassian Team memberships via Teamwork Graph curated queries on behalf of the invoking user.
 - `storage:app` (Atlassian Forge SQL) — to persist append-only SHA-256 hash-chained change-control evaluation entries (`change_ledger`) and optional sandbox demonstration records (`demo_seed_records`) containing issue keys, timestamps, control verdicts, and Atlassian Account IDs (`actor_account_id`).
 
 ## 3. AI / Rovo Processing
 
-ChangeProof executes deterministic compliance logic in Node.js without calling external LLM APIs. When invoked through Atlassian Rovo (`rovo:agent`, `rovo:skill`, `rovo:mcp`), natural-language interactions occur strictly inside the customer's Atlassian Rovo boundary using deterministic read-only actions.
+ChangeProof executes deterministic compliance logic in Node.js (`nodejs22.x`) without calling external LLM APIs. When invoked through Atlassian Rovo (`rovo:agent`, `rovo:skill`, `rovo:mcp`), natural-language interactions occur strictly inside the customer's Atlassian Rovo boundary using deterministic read-only actions.
 
-## 4. Data Retention & Deletion
+## 4. Data Residency, Retention & Deletion
 
-- All Forge SQL records are scoped strictly to the installed Atlassian site and project.
-- Project administrators and evaluators can delete sandbox/ledger records at any time using the **Clear Sandbox** action inside **ChangeProof Auditor Command Center**.
+- All Forge SQL records are scoped strictly to the installed Atlassian Cloud site and Jira project.
+- Project administrators and evaluators can wipe sandbox and ledger records at any time using the **Clear Sandbox** action inside **ChangeProof Auditor Command Center**.
 - Uninstalling ChangeProof from an Atlassian site removes access and triggers Atlassian Forge hosted storage lifecycle cleanup.
 
-## 5. Contact
+## 5. Successor Entity Transition (ElKhedr)
 
-For privacy, security, or data erasure inquiries, contact **`owner@ehabkhedr.com`**.
+Operated by Ehab Khedr (ElKhedr Software Studio). Upon formal corporate establishment of **ElKhedr**, Ehab Khedr may assign and transfer operation of ChangeProof for Jira, along with rights and obligations under this Privacy Policy and its accompanying Terms of Service, to **ElKhedr** without interruption of service or reduction in privacy protections.
+
+## 6. Contact
+
+- **Privacy & GDPR Erasure Inquiries:** `privacy@ehabkhedr.com`
+- **Security & Vulnerability Disclosures:** `security@ehabkhedr.com`
+- **Product Support:** `support@ehabkhedr.com` (<https://ehabkhedr.com/apps/changeproof/support>)
